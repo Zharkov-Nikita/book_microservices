@@ -52,6 +52,7 @@ jobs:
 
       - name: wait for services
         run: sleep 30
+        
       - name: check services are alive
         run: |
           echo "Account: $(curl -s -o /dev/null -w "%{http_code}" http://localhost:9000/api/account/docs)"

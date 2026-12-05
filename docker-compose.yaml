@@ -68,6 +68,8 @@ services:
         condition: service_started
       kafka:
         condition: service_started
+    ports:
+      - "9000:9000"
 
   transaction:
     build:
@@ -99,6 +101,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_started
+    ports:
+      - "9002:9002"
 
   auth:
     build:
@@ -121,6 +125,8 @@ services:
     depends_on:
       redis:
         condition: service_started
+    ports:
+      - "9001:9001"
 
   account_migration:
     build:
