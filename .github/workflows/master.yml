@@ -48,7 +48,10 @@ jobs:
 
       # 2. Интеграционная проверка (запуск всех сервисов)
       - name: start services
-        run: docker compose -f docker-compose.yaml up -d --build --wait
+        run: docker compose -f docker-compose.yaml up -d --build
+
+      - name: show postgres logs
+        run: docker compose -f docker-compose.yaml logs postgres
 
       - name: wait for services
         run: sleep 30
