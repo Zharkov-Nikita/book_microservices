@@ -52,12 +52,16 @@ jobs:
 
       - name: wait for services
         run: sleep 30
-        
+
       - name: check services are alive
         run: |
           echo "Account: $(curl -s -o /dev/null -w "%{http_code}" http://localhost:9000/api/account/docs)"
           echo "Auth: $(curl -s -o /dev/null -w "%{http_code}" http://localhost:9001/api/auth/docs)"
           echo "Transaction: $(curl -s -o /dev/null -w "%{http_code}" http://localhost:9002/api/transaction/docs)"
+
+      - name: show transaction logs
+        if: always()
+        run: docker compose -f docker-compose.yaml logs transaction
 
       # 3. Очистка после проверки
       - name: teardown
