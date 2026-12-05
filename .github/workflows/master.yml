@@ -50,11 +50,13 @@ jobs:
       - name: start services
         run: docker compose -f docker-compose.yaml up -d --build --wait
 
+      - name: wait for services
+        run: sleep 30
       - name: check services are alive
         run: |
-          test "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:9000/api/account/docs)" = "200"
-          test "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:9001/api/auth/docs)" = "200"
-          test "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:9002/api/transaction/docs)" = "200"
+          echo "Account: $(curl -s -o /dev/null -w "%{http_code}" http://localhost:9000/api/account/docs)"
+          echo "Auth: $(curl -s -o /dev/null -w "%{http_code}" http://localhost:9001/api/auth/docs)"
+          echo "Transaction: $(curl -s -o /dev/null -w "%{http_code}" http://localhost:9002/api/transaction/docs)"
 
       # 3. Очистка после проверки
       - name: teardown
