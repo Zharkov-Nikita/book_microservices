@@ -3,4 +3,5 @@ dist/
 .env
 *.log
 docker/volumes/
-manifest_for_kuber/*-claim0-persistentvolumeclaim.yaml
+manifest_for_kuber/
+pod.yaml
