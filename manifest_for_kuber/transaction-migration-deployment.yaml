@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yaml
+    kompose.version: 1.39.0 (f90c0f540)
+  labels:
+    io.kompose.service: transaction-migration
+  name: transaction-migration
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: transaction-migration
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yaml
+        kompose.version: 1.39.0 (f90c0f540)
+      labels:
+        io.kompose.service: transaction-migration
+    spec:
+      containers:
+        - env:
+            - name: DB_DATABASE
+              value: account-db
+            - name: DB_ENTITIES
+              value: dist/**/*.entity.js
+            - name: DB_HOST
+              value: postgres
+            - name: DB_LOGGING
+              value: "false"
+            - name: DB_MIGRATIONS
+              value: dist/module/database/migrations/*.js
+            - name: DB_MIGRATIONS_DIR
+              value: src/module/database/migrations
+            - name: DB_MIGRATIONS_RUN
+              value: "true"
+            - name: DB_MIGRATIONS_TABLE_NAME
+              value: database_migrations
+            - name: DB_PASSWORD
+              value: password
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_TYPE
+              value: postgres
+            - name: DB_USERNAME
+              value: postgres
+          image: zharkovnikita/book_all-transaction_migration
+          name: transaction-migration
+          volumeMounts:
+            - mountPath: /app/src
+              name: transaction-migration-claim0
+      restartPolicy: Always
+      volumes:
+        - name: transaction-migration-claim0
+          persistentVolumeClaim:
+            claimName: transaction-migration-claim0
