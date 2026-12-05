@@ -1,0 +1,62 @@
+name: Cross-Service CI
+
+on: [workflow_dispatch, push]
+
+jobs:
+  stage_dev:
+    runs-on: ubuntu-latest
+    steps:
+      - name: get code
+        uses: actions/checkout@v5
+
+      # 1. Проверка линтером и unit-тестами для каждого сервиса
+      - name: install deps (account)
+        working-directory: ./account
+        run: npm ci
+      - name: lint (account)
+        working-directory: ./account
+        run: npm run lint
+      - name: unit-test (account)
+        working-directory: ./account
+        run: npm run test
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
+
+      - name: install deps (auth)
+        working-directory: ./auth
+        run: npm ci
+      - name: lint (auth)
+        working-directory: ./auth
+        run: npm run lint
+      - name: unit-test (auth)
+        working-directory: ./auth
+        run: npm run test
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
+
+      - name: install deps (transaction)
+        working-directory: ./transaction
+        run: npm ci
+      - name: lint (transaction)
+        working-directory: ./transaction
+        run: npm run lint
+      - name: unit-test (transaction)
+        working-directory: ./transaction
+        run: npm run test
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
+
+      # 2. Интеграционная проверка (запуск всех сервисов)
+      - name: start services
+        run: docker compose -f docker-compose.ci.yml up -d --build --wait
+
+      - name: check services are alive
+        run: |
+          test "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:9000/api/account/docs)" = "200"
+          test "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:9001/api/auth/docs)" = "200"
+          test "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:9002/api/transaction/docs)" = "200"
+
+      # 3. Очистка после проверки
+      - name: teardown
+        if: always()
+        run: docker compose -f docker-compose.ci.yml down -v
