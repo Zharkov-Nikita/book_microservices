@@ -16,8 +16,6 @@ jobs:
       - name: lint (account)
         working-directory: ./account
         run: npm run lint
-      - name: unit-test (account)
-        working-directory: ./account
         run: npm run test
         env:
           NODE_OPTIONS: --experimental-vm-modules
@@ -48,7 +46,7 @@ jobs:
 
       # 2. Интеграционная проверка (запуск всех сервисов)
       - name: start services
-        run: docker compose -f docker-compose.ci.yml up -d --build --wait
+        run: docker compose -f docker-compose.yaml up -d --build --wait
 
       - name: check services are alive
         run: |
@@ -59,4 +57,4 @@ jobs:
       # 3. Очистка после проверки
       - name: teardown
         if: always()
-        run: docker compose -f docker-compose.ci.yml down -v
+        run: docker compose -f docker-compose.yaml down -v
