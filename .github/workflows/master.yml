@@ -12,37 +12,37 @@ jobs:
       # 1. Проверка линтером и unit-тестами для каждого сервиса
       - name: install deps (account)
         working-directory: ./account
-        run: npm ci
+        run: yarn ci
       - name: lint (account)
         working-directory: ./account
-        run: npm run lint
+        run: yarn run lint
       - name: unit-test (account)
         working-directory: ./account
-        run: npm run test
+        run: yarn run test
         env:
           NODE_OPTIONS: --experimental-vm-modules
 
       - name: install deps (auth)
         working-directory: ./auth
-        run: npm ci
+        run: yarn ci
       - name: lint (auth)
         working-directory: ./auth
-        run: npm run lint
+        run: yarn run lint
       - name: unit-test (auth)
         working-directory: ./auth
-        run: npm run test
+        run: yarn run test
         env:
           NODE_OPTIONS: --experimental-vm-modules
 
       - name: install deps (transaction)
         working-directory: ./transaction
-        run: npm ci
+        run: yarn ci
       - name: lint (transaction)
         working-directory: ./transaction
-        run: npm run lint
+        run: yarn run lint
       - name: unit-test (transaction)
         working-directory: ./transaction
-        run: npm run test
+        run: yarn run test
         env:
           NODE_OPTIONS: --experimental-vm-modules
 
