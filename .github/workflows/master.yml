@@ -72,6 +72,32 @@ jobs:
         if: always()
         run: docker compose -f docker-compose.yaml logs transaction
 
+      - name: E2E Interaction Test
+        run: |
+          echo "1. Регистрация пользователя..."
+          curl -s -X POST http://localhost:9000/api/account/user \
+            -H "Content-Type: application/json" \
+            -d '{"login":"ci_user","password":"password123","phone":"1234567890","firstName":"CI","lastName":"User"}'
+          
+          echo "2. Авторизация (Auth -> Account)..."
+          LOGIN_RESPONSE=$(curl -s -X POST http://localhost:9001/api/auth/login \
+            -H "Content-Type: application/json" \
+            -d '{"login":"ci_user","password":"password123"}')
+          
+          # Проверяем, что в ответе есть токен
+          echo "$LOGIN_RESPONSE" | grep -q "access" || (echo "Ошибка логина: $LOGIN_RESPONSE" && exit 1)
+          echo "Успешный логин. Токен получен."
+          
+          echo "3. Создание транзакции (Transaction -> Kafka -> Account)..."
+          # Для простоты берем ID пользователя прямо из базы Postgres в контейнере
+          USER_ID=$(docker compose -f docker-compose.yaml exec -T postgres psql -U postgres -d account-db -t -A -c "SELECT user_id FROM \"user\" WHERE login = 'ci_user';")
+          
+          curl -s -X POST http://localhost:9002/api/transaction \
+            -H "Content-Type: application/json" \
+            -d "{\"userId\":\"$USER_ID\",\"amount\":\"100\",\"transactionType\":\"DEPOSIT\"}"
+          
+          echo "Сквозной тест завершен."
+
       # 3. Очистка после проверки
       - name: teardown
         if: always()
