@@ -80,7 +80,7 @@ jobs:
             -d '{"login":"ci_user","password":"password123","phone":"1234567890","firstName":"CI","lastName":"User"}'
           
           echo "2. Авторизация (Auth -> Account)..."
-          LOGIN_RESPONSE=$(curl -s -X POST http://localhost:9001/api/auth/login \
+          LOGIN_RESPONSE=$(curl -s -X POST http://localhost:9001/api/auth/auth/login \
             -H "Content-Type: application/json" \
             -d '{"login":"ci_user","password":"password123"}')
           
